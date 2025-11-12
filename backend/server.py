@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +6,10 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional, Dict
 import uuid
 from datetime import datetime, timezone
-
+from collections import defaultdict
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +19,162 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+# Create the main app
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
-
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# Pydantic Models
+class Inspection(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    data: str
+    meio_cais: str
+    pins: List[int]
+    horimetro: str
+    militares: List[str]
+    abordagens: Dict[str, int]
+    notificacoes: Dict[str, int]
+    retirada_trafego: Dict[str, int]
+    apreensoes: Dict[str, int]
+    etilometros: Dict[str, int]
+    alcoolemia: Dict[str, int]
+    observacoes: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class InspectionCreate(BaseModel):
+    data: str
+    meio_cais: str
+    pins: List[int]
+    horimetro: str
+    militares: List[str]
+    abordagens: Dict[str, int]
+    notificacoes: Dict[str, int]
+    retirada_trafego: Dict[str, int]
+    apreensoes: Dict[str, int]
+    etilometros: Dict[str, int]
+    alcoolemia: Dict[str, int]
+    observacoes: str
 
-# Add your routes to the router instead of directly to app
+# Data lists
+MEIOS = [
+    "CAIS SANTA LUZIA", "CAIS DO CARMO", "CAIS ST. LUZIA / CARMO",
+    "CAIS DA PRAIA GRANDE", "CAIS DA MANIVELA", "CAIS DO ABRAÃO",
+    "CAIS DOS PESCADORES", "PRAIA DA PIEDADE", "PRAIA DO DENTISTA",
+    "PRAIA DA BISCAIA", "PRAIA DA OBJETIVA", "CAIS PORTOGALO",
+    "IATE CLUBE SANTOS", "VISTORIA", "VTR S10 9E95", "VTR S10 5G44",
+    "VTR S10 9C66", "VTR PALIO 5867", "LAEP TAINHA", "LAEP DOURADO",
+    "ECSR-P DOURADO II", "ECSR-M PRIMUS SEMPER", "ECSR-M TAMBAQUI",
+    "ECSR-M BOTO", "ECSR-XG TUBARÃO", "MA ESPADARTE", "MA BARRACUDA",
+    "MA BAIACU", "AVIPA", "OUTROS"
+]
+
+MILITARES = [
+    "CC RAFAEL CAMÊLO", "CT(AA) RODRIGO LOPES", "1°TEN(RM2) FERNANDA FRAZÃO",
+    "1ºTEN(RM2) ARIANE", "1ºTEN(AA) FABIANO", "SO-AM GILMAR", "SO-MR SÉRGIO ANDRADE",
+    "SO-MO CARLOS", "SO-MO CORRÊA", "SO-EL LUIZ CARLOS", "SO-MR BRUNO PIERRE",
+    "1ºSG-PL ALBERTO", "1ºSG-FR ARAUJO", "1ºSG-MO LEÃO", "1ºSG-AR CARUNCHO",
+    "1ºSG-MR CEZAR", "1ºSG-CI ADEILTON", "1ºSG-CN MARCELO", "1°SG-PL HUGO",
+    "2ºSG-MR EDIVANCI", "2ºSG-CP GONÇALVES", "2ºSG-PL MADEIRA", "2ºSG-MT CRUZ LIMA",
+    "2°SG-FR MAIA", "2ºSG-BA REIS", "2°SG-BA MENESCAL", "2ºSG-HN WALLACE",
+    "2ºSG-HN RENAN", "3°SG-PD ESTELA", "3ºSG-SI DIAMANTINO", "3°SG-MT WESLEY",
+    "3ºSG-CN GUSTAVO", "3ºSG-EL VASCO", "3°SG-ES JUAN", "CB-SQ GEANDERSON",
+    "CB-CP ENEVALDO", "CB-MO AMARAL", "MN-RM2 AVELLAR", "MN-RM2 LEONARDO",
+    "MN-RM2 ARRUDA", "MN-RM2 OLIVEIRA", "MN-RC ARAUJO", "MN-RC FILIPHI",
+    "MN-RC PAIVA", "MN-RC CORSINO", "MN-RC DE SOUZA", "MN-RC ROSÁRIO",
+    "MN-RC CÂMARA"
+]
+
+# API Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Projeto-IN API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+@api_router.get("/meios")
+async def get_meios():
+    return {"meios": MEIOS}
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.get("/militares")
+async def get_militares():
+    return {"militares": MILITARES}
 
-# Include the router in the main app
+@api_router.post("/inspections", response_model=Inspection)
+async def create_inspection(input: InspectionCreate):
+    inspection_dict = input.model_dump()
+    inspection_obj = Inspection(**inspection_dict)
+    
+    doc = inspection_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.inspections.insert_one(doc)
+    return inspection_obj
+
+@api_router.get("/inspections", response_model=List[Inspection])
+async def get_inspections(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    meio_cais: Optional[str] = None,
+    pins: Optional[str] = None
+):
+    query = {}
+    
+    if start_date and end_date:
+        query['data'] = {'$gte': start_date, '$lte': end_date}
+    elif start_date:
+        query['data'] = {'$gte': start_date}
+    
+    if meio_cais:
+        query['meio_cais'] = meio_cais
+    
+    if pins:
+        pin_list = [int(p) for p in pins.split(',')]
+        query['pins'] = {'$in': pin_list}
+    
+    inspections = await db.inspections.find(query, {"_id": 0}).to_list(10000)
+    
+    for insp in inspections:
+        if isinstance(insp['created_at'], str):
+            insp['created_at'] = datetime.fromisoformat(insp['created_at'])
+    
+    return inspections
+
+@api_router.get("/statistics/monthly")
+async def get_monthly_statistics(year: Optional[int] = None, month: Optional[int] = None):
+    if not year:
+        now = datetime.now()
+        year = now.year
+        month = now.month
+    
+    inspections = await db.inspections.find({}, {"_id": 0}).to_list(10000)
+    
+    monthly_data = defaultdict(lambda: {'abordagens': 0, 'notificacoes': 0})
+    
+    for insp in inspections:
+        try:
+            date_parts = insp['data'].split('-')
+            if len(date_parts) >= 2:
+                year_month = f"{date_parts[0]}-{date_parts[1]}"
+                
+                for key, value in insp.get('abordagens', {}).items():
+                    if key != 'TOTAL':
+                        monthly_data[year_month]['abordagens'] += value
+                
+                for key, value in insp.get('notificacoes', {}).items():
+                    if key != 'TOTAL':
+                        monthly_data[year_month]['notificacoes'] += value
+        except:
+            continue
+    
+    sorted_months = sorted(monthly_data.keys())
+    last_12_months = sorted_months[-12:] if len(sorted_months) > 12 else sorted_months
+    
+    result = {
+        'labels': last_12_months,
+        'abordagens': [monthly_data[m]['abordagens'] for m in last_12_months],
+        'notificacoes': [monthly_data[m]['notificacoes'] for m in last_12_months]
+    }
+    
+    return result
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +185,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
