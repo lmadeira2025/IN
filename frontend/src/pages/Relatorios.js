@@ -229,6 +229,12 @@ export default function Relatorios() {
             fontSize: 12,
             margin: [0, 5, 0, 5]
           },
+          totalAbordagens: {
+            fontSize: 16,
+            bold: true,
+            color: '#1a5490',
+            margin: [0, 10, 0, 20]
+          },
           sectionHeader: {
             fontSize: 14,
             bold: true,
