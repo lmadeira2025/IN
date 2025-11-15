@@ -103,7 +103,13 @@ export default function Relatorios() {
       }
 
       if (!startDate || !endDate) {
-        toast.error('Data ou período inválido');
+        if (reportType === 'daily') {
+          toast.error('Data inválida');
+        } else if (reportType === 'period') {
+          toast.error('Período inválido');
+        } else {
+          toast.error('Data ou período inválido');
+        }
         setLoading(false);
         return;
       }
@@ -115,7 +121,13 @@ export default function Relatorios() {
       const inspections = response.data;
 
       if (inspections.length === 0) {
-        toast.error('Nenhuma inspeção encontrada para o período selecionado');
+        if (reportType === 'daily') {
+          toast.error('Data inválida');
+        } else if (reportType === 'period') {
+          toast.error('Período inválido');
+        } else {
+          toast.error('Nenhuma inspeção encontrada para o período selecionado');
+        }
         setLoading(false);
         return;
       }
@@ -136,34 +148,38 @@ export default function Relatorios() {
       }
 
       if (filteredInspections.length === 0) {
-        toast.error('Nenhuma inspeção encontrada com os filtros aplicados');
+        if (reportType === 'daily') {
+          toast.error('Data inválida');
+        } else if (reportType === 'period') {
+          toast.error('Período inválido');
+        } else {
+          toast.error('Nenhuma inspeção encontrada com os filtros aplicados');
+        }
         setLoading(false);
         return;
       }
 
-      // Count inspections by PIN and Meio
-      const pinCounts = {};
-      const meioCounts = {};
-      const uniquePinDates = {}; // To track unique date+pin combinations
+      // Calculate total abordagens
+      let totalAbordagens = 0;
+      const horimetrosData = []; // For daily report only
 
       filteredInspections.forEach(insp => {
-        const dateKey = insp.data;
-        
-        // Count by PIN (only once per date per PIN)
-        insp.pins.forEach(pin => {
-          const key = `${dateKey}-${pin}`;
-          if (!uniquePinDates[key]) {
-            pinCounts[pin] = (pinCounts[pin] || 0) + 1;
-            uniquePinDates[key] = true;
+        // Sum all abordagens subcampos except TOTAL
+        const abordagens = insp.abordagens || {};
+        Object.keys(abordagens).forEach(key => {
+          if (key !== 'TOTAL') {
+            totalAbordagens += abordagens[key] || 0;
           }
         });
 
-        // Count by Meio
-        const meio = insp.meio_cais;
-        meioCounts[meio] = (meioCounts[meio] || 0) + 1;
+        // Collect horimetro data for daily report
+        if (reportType === 'daily' && insp.horimetro && insp.horimetro.trim() !== '') {
+          horimetrosData.push({
+            meio: insp.meio_cais,
+            horimetro: insp.horimetro
+          });
+        }
       });
-
-      const totalInspections = filteredInspections.length;
 
       // Generate PDF
       const docDefinition = {
