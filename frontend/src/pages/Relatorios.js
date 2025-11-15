@@ -282,8 +282,9 @@ export default function Relatorios() {
         ))}
       </div>
 
-      {/* Filters */}
-      <div className="filters-container">
+      {/* Filters - Only show when a report type is selected */}
+      {reportType && (
+        <div className="filters-container">
         <div className="filter-section">
           <h3 className="section-title">📍 Selecionar PIN (ANG)</h3>
           <div className="checkbox-label">
