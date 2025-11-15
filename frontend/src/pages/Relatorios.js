@@ -287,6 +287,34 @@ export default function Relatorios() {
         <div className="filters-container">
         <div className="filter-section">
           <h3 className="section-title">📍 Selecionar PIN (ANG)</h3>
+          
+          {/* 3 Dropdowns for individual ANG selection */}
+          <div className="form-row" style={{ marginBottom: '1rem' }}>
+            {[1, 2, 3].map(dropdownNum => (
+              <div key={dropdownNum} className="form-group">
+                <label className="form-label">ANG {dropdownNum}</label>
+                <select
+                  className="form-select"
+                  value={filters[`ang${dropdownNum}`] || ''}
+                  onChange={(e) => {
+                    const value = parseInt(e.target.value);
+                    setFilters(prev => ({ ...prev, [`ang${dropdownNum}`]: value || null }));
+                    if (value && !filters.selectedPins.includes(value)) {
+                      setFilters(prev => ({ ...prev, selectedPins: [...prev.selectedPins, value] }));
+                    }
+                  }}
+                  data-testid={`select-ang-${dropdownNum}`}
+                >
+                  <option value="">Selecione...</option>
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(pin => (
+                    <option key={pin} value={pin}>ANG-{pin}</option>
+                  ))}
+                </select>
+              </div>
+            ))}
+          </div>
+
+          {/* Checkbox to select all */}
           <div className="checkbox-label">
             <input
               type="checkbox"
@@ -296,23 +324,34 @@ export default function Relatorios() {
             />
             <span>Selecionar todos (exceto ANG-12)</span>
           </div>
-          <div className="checkbox-group">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(pin => (
-              <div key={pin} className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={filters.selectedPins.includes(pin)}
-                  onChange={() => handlePinToggle(pin)}
-                  data-testid={`checkbox-pin-filter-${pin}`}
-                />
-                <span>ANG-{pin}</span>
-              </div>
-            ))}
-          </div>
         </div>
 
         <div className="filter-section">
           <h3 className="section-title">⚓ Selecionar Meio/Cais</h3>
+          
+          {/* 1 Dropdown for Meio/Cais selection */}
+          <div className="form-group" style={{ marginBottom: '1rem' }}>
+            <label className="form-label">Meio/Cais</label>
+            <select
+              className="form-select"
+              value={filters.selectedMeioDropdown || ''}
+              onChange={(e) => {
+                const value = e.target.value;
+                setFilters(prev => ({ ...prev, selectedMeioDropdown: value }));
+                if (value && !filters.selectedMeios.includes(value)) {
+                  setFilters(prev => ({ ...prev, selectedMeios: [...prev.selectedMeios, value] }));
+                }
+              }}
+              data-testid="select-meio-cais"
+            >
+              <option value="">Selecione...</option>
+              {meios.map((meio, idx) => (
+                <option key={idx} value={meio}>{meio}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Checkbox to select all */}
           <div className="checkbox-label">
             <input
               type="checkbox"
@@ -321,19 +360,6 @@ export default function Relatorios() {
               data-testid="checkbox-all-meios"
             />
             <span>Selecionar todos</span>
-          </div>
-          <div className="checkbox-group">
-            {meios.slice(0, 10).map((meio, idx) => (
-              <div key={idx} className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={filters.selectedMeios.includes(meio)}
-                  onChange={() => handleMeioToggle(meio)}
-                  data-testid={`checkbox-meio-${idx}`}
-                />
-                <span>{meio}</span>
-              </div>
-            ))}
           </div>
         </div>
 
