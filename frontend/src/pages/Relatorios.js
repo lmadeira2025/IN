@@ -389,15 +389,16 @@ export default function Relatorios() {
           )}
         </div>
 
-        <button
-          className="generate-btn"
-          onClick={generateReport}
-          disabled={loading}
-          data-testid="btn-gerar-relatorio"
-        >
-          {loading ? 'Gerando...' : '📄 Gerar Relatório PDF'}
-        </button>
-      </div>
+          <button
+            className="generate-btn"
+            onClick={generateReport}
+            disabled={loading}
+            data-testid="btn-gerar-relatorio"
+          >
+            {loading ? 'Gerando...' : '📄 Gerar Relatório PDF'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
