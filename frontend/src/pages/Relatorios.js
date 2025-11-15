@@ -20,7 +20,7 @@ const REPORT_TYPES = [
 
 export default function Relatorios() {
   const navigate = useNavigate();
-  const [reportType, setReportType] = useState('daily');
+  const [reportType, setReportType] = useState(null); // Start with no selection
   const [meios, setMeios] = useState([]);
   const [loading, setLoading] = useState(false);
 
