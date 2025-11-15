@@ -181,52 +181,37 @@ export default function Relatorios() {
         }
       });
 
-      // Generate PDF
-      const docDefinition = {
-        content: [
-          { text: 'Projeto-IN', style: 'header' },
-          { text: 'Relatório de Inspeções Navais', style: 'subheader' },
-          { text: `Tipo: ${REPORT_TYPES.find(t => t.id === reportType).title}`, style: 'info' },
-          { text: `Período: ${startDate} até ${endDate}`, style: 'info' },
-          { text: `Total de Inspeções: ${totalInspections}`, style: 'info', margin: [0, 0, 0, 20] },
+      // Build PDF content
+      const pdfContent = [
+        { text: 'Projeto-IN', style: 'header' },
+        { text: 'Relatório de Inspeções Navais', style: 'subheader' },
+        { text: `Tipo: ${REPORT_TYPES.find(t => t.id === reportType).title}`, style: 'info' },
+        { text: `Período: ${startDate} ${reportType === 'daily' ? '' : 'até ' + endDate}`, style: 'info' },
+        { text: `\nTOTAL DE ABORDAGENS: ${totalAbordagens}`, style: 'totalAbordagens', margin: [0, 10, 0, 20] }
+      ];
 
-          { text: 'Inspeções por PIN (ANG)', style: 'sectionHeader' },
+      // Add Horímetro/Odômetro section only for daily reports
+      if (reportType === 'daily' && horimetrosData.length > 0) {
+        pdfContent.push(
+          { text: 'Horímetro/Odômetro', style: 'sectionHeader' },
           {
             table: {
               headerRows: 1,
-              widths: ['*', '*', '*'],
+              widths: ['*', '*'],
               body: [
-                ['PIN', 'Quantidade', 'Percentual'],
-                ...Object.entries(pinCounts).map(([pin, count]) => [
-                  `ANG-${pin}`,
-                  count.toString(),
-                  `${((count / totalInspections) * 100).toFixed(1)}%`
-                ])
+                ['Meio/Cais', 'Horímetro/Odômetro'],
+                ...horimetrosData.map(h => [h.meio, h.horimetro])
               ]
             },
             layout: 'lightHorizontalLines',
             margin: [0, 5, 0, 20]
-          },
-
-          { text: 'Inspeções por Meio/Cais', style: 'sectionHeader' },
-          {
-            table: {
-              headerRows: 1,
-              widths: ['*', '*', '*'],
-              body: [
-                ['Meio/Cais', 'Quantidade', 'Percentual'],
-                ...Object.entries(meioCounts)
-                  .sort((a, b) => b[1] - a[1])
-                  .map(([meio, count]) => [
-                    meio,
-                    count.toString(),
-                    `${((count / totalInspections) * 100).toFixed(1)}%`
-                  ])
-              ]
-            },
-            layout: 'lightHorizontalLines'
           }
-        ],
+        );
+      }
+
+      // Generate PDF
+      const docDefinition = {
+        content: pdfContent,
         styles: {
           header: {
             fontSize: 22,
