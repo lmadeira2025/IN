@@ -165,6 +165,16 @@ export default function Relatorios() {
       const pinCounts = {};
       const meioCounts = {};
       const uniquePinDates = {}; // To track unique date+pin combinations
+      
+      // Counters for each activity type
+      const abordagensByType = {
+        ESR: 0,
+        MTA: 0,
+        PEC: 0,
+        TP: 0,
+        TC: 0,
+        OUT: 0
+      };
 
       filteredInspections.forEach(insp => {
         const dateKey = insp.data;
@@ -187,6 +197,10 @@ export default function Relatorios() {
         Object.keys(abordagens).forEach(key => {
           if (key !== 'TOTAL') {
             totalAbordagens += abordagens[key] || 0;
+            // Sum by activity type
+            if (abordagensByType.hasOwnProperty(key)) {
+              abordagensByType[key] += abordagens[key] || 0;
+            }
           }
         });
 
@@ -208,8 +222,34 @@ export default function Relatorios() {
         { text: `Tipo: ${REPORT_TYPES.find(t => t.id === reportType).title}`, style: 'info' },
         { text: `Período: ${startDate} ${reportType === 'daily' ? '' : 'até ' + endDate}`, style: 'info' },
         { text: `Total de Inspeções: ${totalInspections}`, style: 'info' },
-        { text: `\nTOTAL DE ABORDAGENS: ${totalAbordagens}`, style: 'totalAbordagens', margin: [0, 10, 0, 20] }
+        { text: `\nTOTAL DE ABORDAGENS: ${totalAbordagens}`, style: 'totalAbordagens', margin: [0, 10, 0, 10] }
       ];
+
+      // Add breakdown of abordagens by activity type
+      pdfContent.push(
+        { text: 'Detalhamento das Abordagens por Tipo de Atividade', style: 'sectionHeader' },
+        {
+          table: {
+            headerRows: 1,
+            widths: ['*', '*', '*'],
+            body: [
+              ['Tipo', 'Quantidade', 'Percentual'],
+              ...Object.entries(abordagensByType).map(([type, count]) => [
+                type,
+                count.toString(),
+                totalAbordagens > 0 ? `${((count / totalAbordagens) * 100).toFixed(1)}%` : '0%'
+              ]),
+              [
+                { text: 'TOTAL', bold: true },
+                { text: totalAbordagens.toString(), bold: true },
+                { text: '100%', bold: true }
+              ]
+            ]
+          },
+          layout: 'lightHorizontalLines',
+          margin: [0, 5, 0, 20]
+        }
+      );
 
       // Add Horímetro/Odômetro section only for daily reports
       if (reportType === 'daily' && horimetrosData.length > 0) {
