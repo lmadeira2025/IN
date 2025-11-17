@@ -159,11 +159,29 @@ export default function Relatorios() {
         return;
       }
 
-      // Calculate total abordagens
+      // Calculate total abordagens and count inspections
       let totalAbordagens = 0;
       const horimetrosData = []; // For daily report only
+      const pinCounts = {};
+      const meioCounts = {};
+      const uniquePinDates = {}; // To track unique date+pin combinations
 
       filteredInspections.forEach(insp => {
+        const dateKey = insp.data;
+        
+        // Count by PIN (only once per date per PIN)
+        insp.pins.forEach(pin => {
+          const key = `${dateKey}-${pin}`;
+          if (!uniquePinDates[key]) {
+            pinCounts[pin] = (pinCounts[pin] || 0) + 1;
+            uniquePinDates[key] = true;
+          }
+        });
+
+        // Count by Meio
+        const meio = insp.meio_cais;
+        meioCounts[meio] = (meioCounts[meio] || 0) + 1;
+
         // Sum all abordagens subcampos except TOTAL
         const abordagens = insp.abordagens || {};
         Object.keys(abordagens).forEach(key => {
@@ -181,12 +199,15 @@ export default function Relatorios() {
         }
       });
 
+      const totalInspections = filteredInspections.length;
+
       // Build PDF content
       const pdfContent = [
         { text: 'Projeto-IN', style: 'header' },
         { text: 'Relatório de Inspeções Navais', style: 'subheader' },
         { text: `Tipo: ${REPORT_TYPES.find(t => t.id === reportType).title}`, style: 'info' },
         { text: `Período: ${startDate} ${reportType === 'daily' ? '' : 'até ' + endDate}`, style: 'info' },
+        { text: `Total de Inspeções: ${totalInspections}`, style: 'info' },
         { text: `\nTOTAL DE ABORDAGENS: ${totalAbordagens}`, style: 'totalAbordagens', margin: [0, 10, 0, 20] }
       ];
 
@@ -208,6 +229,50 @@ export default function Relatorios() {
           }
         );
       }
+
+      // Add Inspeções por PIN
+      pdfContent.push(
+        { text: 'Inspeções por PIN (ANG)', style: 'sectionHeader' },
+        {
+          table: {
+            headerRows: 1,
+            widths: ['*', '*', '*'],
+            body: [
+              ['PIN', 'Quantidade', 'Percentual'],
+              ...Object.entries(pinCounts).map(([pin, count]) => [
+                `ANG-${pin}`,
+                count.toString(),
+                `${((count / totalInspections) * 100).toFixed(1)}%`
+              ])
+            ]
+          },
+          layout: 'lightHorizontalLines',
+          margin: [0, 5, 0, 20]
+        }
+      );
+
+      // Add Inspeções por Meio/Cais
+      pdfContent.push(
+        { text: 'Inspeções por Meio/Cais', style: 'sectionHeader' },
+        {
+          table: {
+            headerRows: 1,
+            widths: ['*', '*', '*'],
+            body: [
+              ['Meio/Cais', 'Quantidade', 'Percentual'],
+              ...Object.entries(meioCounts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([meio, count]) => [
+                  meio,
+                  count.toString(),
+                  `${((count / totalInspections) * 100).toFixed(1)}%`
+                ])
+            ]
+          },
+          layout: 'lightHorizontalLines',
+          margin: [0, 5, 0, 20]
+        }
+      );
 
       // Generate PDF
       const docDefinition = {
