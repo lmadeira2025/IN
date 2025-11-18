@@ -191,6 +191,14 @@ export default function Dashboard() {
         </button>
         <button
           className="action-btn"
+          onClick={() => navigate('/consultar')}
+          data-testid="btn-consultar-lancamentos"
+        >
+          <span>🔍</span>
+          Consultar Lançamentos
+        </button>
+        <button
+          className="action-btn"
           onClick={() => navigate('/relatorios')}
           data-testid="btn-relatorios"
         >

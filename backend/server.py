@@ -55,6 +55,20 @@ class InspectionCreate(BaseModel):
     alcoolemia: Dict[str, int]
     observacoes: str
 
+class InspectionUpdate(BaseModel):
+    data: Optional[str] = None
+    meio_cais: Optional[str] = None
+    pins: Optional[List[int]] = None
+    horimetro: Optional[str] = None
+    militares: Optional[List[str]] = None
+    abordagens: Optional[Dict[str, int]] = None
+    notificacoes: Optional[Dict[str, int]] = None
+    retirada_trafego: Optional[Dict[str, int]] = None
+    apreensoes: Optional[Dict[str, int]] = None
+    etilometros: Optional[Dict[str, int]] = None
+    alcoolemia: Optional[Dict[str, int]] = None
+    observacoes: Optional[str] = None
+
 # Data lists
 MEIOS = [
     "CAIS SANTA LUZIA", "CAIS DO CARMO", "CAIS ST. LUZIA / CARMO",
@@ -108,12 +122,25 @@ async def create_inspection(input: InspectionCreate):
     await db.inspections.insert_one(doc)
     return inspection_obj
 
+@api_router.get("/inspections/{inspection_id}", response_model=Inspection)
+async def get_inspection_by_id(inspection_id: str):
+    inspection = await db.inspections.find_one({"id": inspection_id}, {"_id": 0})
+    
+    if not inspection:
+        raise HTTPException(status_code=404, detail="Inspeção não encontrada")
+    
+    if isinstance(inspection['created_at'], str):
+        inspection['created_at'] = datetime.fromisoformat(inspection['created_at'])
+    
+    return inspection
+
 @api_router.get("/inspections", response_model=List[Inspection])
 async def get_inspections(
     start_date: Optional[str] = None,
     end_date: Optional[str] = None,
     meio_cais: Optional[str] = None,
-    pins: Optional[str] = None
+    pins: Optional[str] = None,
+    militar: Optional[str] = None
 ):
     query = {}
     
@@ -129,6 +156,9 @@ async def get_inspections(
         pin_list = [int(p) for p in pins.split(',')]
         query['pins'] = {'$in': pin_list}
     
+    if militar:
+        query['militares'] = {'$in': [militar]}
+    
     inspections = await db.inspections.find(query, {"_id": 0}).to_list(10000)
     
     for insp in inspections:
@@ -136,6 +166,30 @@ async def get_inspections(
             insp['created_at'] = datetime.fromisoformat(insp['created_at'])
     
     return inspections
+
+@api_router.put("/inspections/{inspection_id}", response_model=Inspection)
+async def update_inspection(inspection_id: str, input: InspectionUpdate):
+    # Check if inspection exists
+    existing = await db.inspections.find_one({"id": inspection_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Inspeção não encontrada")
+    
+    # Update only provided fields
+    update_data = {k: v for k, v in input.model_dump().items() if v is not None}
+    
+    if update_data:
+        await db.inspections.update_one(
+            {"id": inspection_id},
+            {"$set": update_data}
+        )
+    
+    # Return updated inspection
+    updated = await db.inspections.find_one({"id": inspection_id}, {"_id": 0})
+    
+    if isinstance(updated['created_at'], str):
+        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+    
+    return updated
 
 @api_router.get("/statistics/monthly")
 async def get_monthly_statistics(year: Optional[int] = None, month: Optional[int] = None):
