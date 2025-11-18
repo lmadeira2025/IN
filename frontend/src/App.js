@@ -3,6 +3,9 @@ import { Toaster } from "sonner";
 import Dashboard from "./pages/Dashboard";
 import InserirDados from "./pages/InserirDados";
 import Relatorios from "./pages/Relatorios";
+import ConsultarLancamentos from "./pages/ConsultarLancamentos";
+import DetalhesLancamento from "./pages/DetalhesLancamento";
+import EditarLancamento from "./pages/EditarLancamento";
 import "@/App.css";
 
 function App() {
@@ -24,6 +27,9 @@ function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/inserir" element={<InserirDados />} />
+          <Route path="/consultar" element={<ConsultarLancamentos />} />
+          <Route path="/detalhes/:id" element={<DetalhesLancamento />} />
+          <Route path="/editar/:id" element={<EditarLancamento />} />
           <Route path="/relatorios" element={<Relatorios />} />
         </Routes>
       </BrowserRouter>
