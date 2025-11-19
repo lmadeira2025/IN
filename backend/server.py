@@ -191,6 +191,21 @@ async def update_inspection(inspection_id: str, input: InspectionUpdate):
     
     return updated
 
+@api_router.delete("/inspections/{inspection_id}")
+async def delete_inspection(inspection_id: str):
+    # Check if inspection exists
+    existing = await db.inspections.find_one({"id": inspection_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Inspeção não encontrada")
+    
+    # Delete the inspection
+    result = await db.inspections.delete_one({"id": inspection_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=500, detail="Erro ao excluir inspeção")
+    
+    return {"message": "Inspeção excluída com sucesso", "id": inspection_id}
+
 @api_router.get("/statistics/monthly")
 async def get_monthly_statistics(year: Optional[int] = None, month: Optional[int] = None):
     if not year:

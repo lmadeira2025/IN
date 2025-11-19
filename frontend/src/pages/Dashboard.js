@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { toast } from 'sonner';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -36,6 +37,8 @@ export default function Dashboard() {
     notificacoes: []
   });
   const [loading, setLoading] = useState(true);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [credentials, setCredentials] = useState({ login: '', senha: '' });
 
   useEffect(() => {
     fetchStatistics();
@@ -49,6 +52,22 @@ export default function Dashboard() {
       console.error('Erro ao buscar estatísticas:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleConsultarClick = () => {
+    setShowLoginModal(true);
+    setCredentials({ login: '', senha: '' });
+  };
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    
+    if (credentials.login === '96111437' && credentials.senha === '@Delareis1') {
+      setShowLoginModal(false);
+      navigate('/consultar');
+    } else {
+      toast.error('Credenciais inválidas. Tente novamente.');
     }
   };
 
@@ -191,7 +210,7 @@ export default function Dashboard() {
         </button>
         <button
           className="action-btn"
-          onClick={() => navigate('/consultar')}
+          onClick={handleConsultarClick}
           data-testid="btn-consultar-lancamentos"
         >
           <span>🔍</span>
@@ -206,6 +225,61 @@ export default function Dashboard() {
           Relatórios
         </button>
       </div>
+
+      {/* Login Modal */}
+      {showLoginModal && (
+        <div className="modal-overlay" onClick={() => setShowLoginModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2 className="modal-title">Autenticação Requerida</h2>
+            <p className="modal-subtitle">Insira suas credenciais para acessar a Consulta de Lançamentos</p>
+            
+            <form onSubmit={handleLogin} className="login-form">
+              <div className="form-group">
+                <label className="form-label">Login</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={credentials.login}
+                  onChange={(e) => setCredentials(prev => ({ ...prev, login: e.target.value }))}
+                  placeholder="Digite o login"
+                  autoFocus
+                  data-testid="input-login"
+                />
+              </div>
+              
+              <div className="form-group">
+                <label className="form-label">Senha</label>
+                <input
+                  type="password"
+                  className="form-input"
+                  value={credentials.senha}
+                  onChange={(e) => setCredentials(prev => ({ ...prev, senha: e.target.value }))}
+                  placeholder="Digite a senha"
+                  data-testid="input-senha"
+                />
+              </div>
+              
+              <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowLoginModal(false)}
+                  className="modal-btn-cancel"
+                  data-testid="btn-cancelar"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="modal-btn-submit"
+                  data-testid="btn-entrar"
+                >
+                  Entrar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
