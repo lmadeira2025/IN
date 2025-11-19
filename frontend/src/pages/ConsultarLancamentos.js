@@ -190,23 +190,6 @@ export default function ConsultarLancamentos() {
                 ))}
               </select>
             </div>
-            <div className="form-group">
-              <label className="form-label">Tipo de Atividade</label>
-              <select
-                className="form-select"
-                value={filters.atividade}
-                onChange={(e) => setFilters(prev => ({ ...prev, atividade: e.target.value }))}
-                data-testid="select-atividade"
-              >
-                <option value="">Todos</option>
-                <option value="ESR">ESR</option>
-                <option value="MTA">MTA</option>
-                <option value="PEC">PEC</option>
-                <option value="TP">TP</option>
-                <option value="TC">TC</option>
-                <option value="OUT">OUT</option>
-              </select>
-            </div>
           </div>
 
           <button
