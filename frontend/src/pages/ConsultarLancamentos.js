@@ -65,17 +65,7 @@ export default function ConsultarLancamentos() {
       }
 
       const response = await axios.get(`${API}/inspections`, { params });
-      let results = response.data;
-
-      // Filter by activity type if selected
-      if (filters.atividade) {
-        results = results.filter(insp => {
-          const abordagens = insp.abordagens || {};
-          return abordagens[filters.atividade] > 0;
-        });
-      }
-
-      setInspections(results);
+      setInspections(response.data);
       
       if (results.length === 0) {
         toast.info('Nenhum lançamento encontrado com os filtros aplicados');
