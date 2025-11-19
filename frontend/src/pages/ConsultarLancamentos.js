@@ -88,6 +88,20 @@ export default function ConsultarLancamentos() {
     }, 0);
   };
 
+  const handleDelete = async (inspectionId) => {
+    if (window.confirm('Tem certeza que deseja excluir este lançamento?')) {
+      try {
+        await axios.delete(`${API}/inspections/${inspectionId}`);
+        toast.success('Lançamento excluído com sucesso!');
+        // Refresh the list
+        setInspections(prev => prev.filter(insp => insp.id !== inspectionId));
+      } catch (error) {
+        console.error('Erro ao excluir lançamento:', error);
+        toast.error('Erro ao excluir lançamento');
+      }
+    }
+  };
+
   return (
     <div className="insert-container" data-testid="consultar-page">
       <button className="back-btn" onClick={() => navigate('/')} data-testid="btn-voltar">
