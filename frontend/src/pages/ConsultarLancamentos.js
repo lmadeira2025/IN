@@ -19,8 +19,7 @@ export default function ConsultarLancamentos() {
     endDate: '',
     meio_cais: '',
     ang: '',
-    militar: '',
-    atividade: ''
+    militar: ''
   });
 
   useEffect(() => {
