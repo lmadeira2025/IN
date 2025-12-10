@@ -8,6 +8,7 @@ import DetalhesLancamento from "./pages/DetalhesLancamento";
 import EditarLancamento from "./pages/EditarLancamento";
 import Configuracoes from "./pages/Configuracoes";
 import GerenciarLista from "./pages/GerenciarLista";
+import RelatorioMensalEspecifico from "./pages/RelatorioMensalEspecifico";
 import "@/App.css";
 
 function App() {
