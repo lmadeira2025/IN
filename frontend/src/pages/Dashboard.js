@@ -181,7 +181,7 @@ export default function Dashboard() {
   return (
     <div className="dashboard-container" data-testid="dashboard">
       <div className="dashboard-header">
-        <h1 className="dashboard-title" data-testid="dashboard-title">Projeto-IN</h1>
+        <h1 className="dashboard-title" data-testid="dashboard-title">Controle de Inspeção Naval</h1>
         <p className="dashboard-subtitle">Sistema de Controle de Inspeções Navais</p>
       </div>
 
