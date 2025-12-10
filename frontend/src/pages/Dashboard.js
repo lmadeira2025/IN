@@ -232,6 +232,14 @@ export default function Dashboard() {
           <span>📄</span>
           Relatórios
         </button>
+        <button
+          className="action-btn"
+          onClick={() => navigate('/relatorio-mensal-especifico')}
+          data-testid="btn-relatorio-mensal-especifico"
+        >
+          <span>📊</span>
+          Relatório Mensal Específico
+        </button>
       </div>
 
       {/* Settings Button - Bottom Left */}
