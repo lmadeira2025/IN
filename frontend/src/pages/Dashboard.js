@@ -226,6 +226,29 @@ export default function Dashboard() {
         </button>
       </div>
 
+      {/* Settings Button - Bottom Left */}
+      <button
+        className="settings-btn"
+        onClick={handleConsultarClick}
+        title="Configurações"
+        data-testid="btn-configuracoes"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 1v6m0 6v6m0-12a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v0m-4 0a2 2 0 0 0-2-2h0a2 2 0 0 0-2 2v0m16 6h-6m-6 0H1m12 0a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2h0m0-4a2 2 0 0 0-2 2v0a2 2 0 0 0 2 2h0"></path>
+        </svg>
+      </button>
+
       {/* Login Modal */}
       {showLoginModal && (
         <div className="modal-overlay" onClick={() => setShowLoginModal(false)}>
