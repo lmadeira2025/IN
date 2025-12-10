@@ -34,6 +34,7 @@ function App() {
           <Route path="/detalhes/:id" element={<DetalhesLancamento />} />
           <Route path="/editar/:id" element={<EditarLancamento />} />
           <Route path="/relatorios" element={<Relatorios />} />
+          <Route path="/relatorio-mensal-especifico" element={<RelatorioMensalEspecifico />} />
           <Route path="/configuracoes" element={<Configuracoes />} />
           <Route path="/configuracoes/:tipo" element={<GerenciarLista />} />
         </Routes>
