@@ -47,23 +47,32 @@ export default function RelatorioMensalEspecifico() {
       // 1. Total de inspeções
       const totalInspections = inspections.length;
 
-      // 2. Inspeções por polo (sem duplicar dias)
+      // 2. Inspeções por polo (sem duplicar dias) - separando cada ANG
       const poloData = {};
       inspections.forEach(insp => {
-        const polo = insp.pins.map(p => `ANG-${p}`).join(', ');
         const date = insp.data;
         
-        if (!poloData[polo]) {
-          poloData[polo] = new Set();
-        }
-        poloData[polo].add(date);
+        // Processar cada PIN individualmente
+        insp.pins.forEach(pin => {
+          const polo = `ANG-${pin}`;
+          const key = `${polo}-${date}`; // Para evitar duplicação no mesmo dia
+          
+          if (!poloData[polo]) {
+            poloData[polo] = new Set();
+          }
+          poloData[polo].add(date);
+        });
       });
 
-      const inspecoesPorPolo = Object.entries(poloData).map(([polo, datesSet]) => ({
-        polo,
-        totalDias: datesSet.size,
-        datas: Array.from(datesSet).sort()
-      }));
+      // Ordenar por número do ANG
+      const inspecoesPorPolo = Object.entries(poloData)
+        .map(([polo, datesSet]) => ({
+          polo,
+          totalDias: datesSet.size,
+          datas: Array.from(datesSet).sort(),
+          angNumber: parseInt(polo.split('-')[1])
+        }))
+        .sort((a, b) => a.angNumber - b.angNumber);
 
       // 3. Consolidação de métricas por tipo de embarcação
       const metricsData = {
