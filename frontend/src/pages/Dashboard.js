@@ -237,7 +237,7 @@ export default function Dashboard() {
       {/* Settings Button - Bottom Left */}
       <button
         className="settings-btn"
-        onClick={handleConsultarClick}
+        onClick={handleConfiguracoesClick}
         title="Configurações"
         data-testid="btn-configuracoes"
       >
