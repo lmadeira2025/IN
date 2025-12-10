@@ -111,6 +111,14 @@ async def get_meios():
 async def get_militares():
     return {"militares": MILITARES}
 
+@api_router.put("/militares")
+async def update_militares(data: dict):
+    global MILITARES
+    if 'items' in data and isinstance(data['items'], list):
+        MILITARES = data['items']
+        return {"message": "Lista de militares atualizada com sucesso", "militares": MILITARES}
+    raise HTTPException(status_code=400, detail="Formato inv\u00e1lido")
+
 @api_router.post("/inspections", response_model=Inspection)
 async def create_inspection(input: InspectionCreate):
     inspection_dict = input.model_dump()
