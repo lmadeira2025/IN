@@ -6,6 +6,8 @@ import Relatorios from "./pages/Relatorios";
 import ConsultarLancamentos from "./pages/ConsultarLancamentos";
 import DetalhesLancamento from "./pages/DetalhesLancamento";
 import EditarLancamento from "./pages/EditarLancamento";
+import Configuracoes from "./pages/Configuracoes";
+import GerenciarLista from "./pages/GerenciarLista";
 import "@/App.css";
 
 function App() {
