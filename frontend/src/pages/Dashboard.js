@@ -57,6 +57,13 @@ export default function Dashboard() {
   };
 
   const handleConsultarClick = () => {
+    setLoginDestination('consultar');
+    setShowLoginModal(true);
+    setCredentials({ login: '', senha: '' });
+  };
+
+  const handleConfiguracoesClick = () => {
+    setLoginDestination('configuracoes');
     setShowLoginModal(true);
     setCredentials({ login: '', senha: '' });
   };
@@ -66,7 +73,7 @@ export default function Dashboard() {
     
     if (credentials.login === '96111437' && credentials.senha === '@Delareis1') {
       setShowLoginModal(false);
-      navigate('/consultar');
+      navigate(loginDestination === 'configuracoes' ? '/configuracoes' : '/consultar');
     } else {
       toast.error('Credenciais inválidas. Tente novamente.');
     }
