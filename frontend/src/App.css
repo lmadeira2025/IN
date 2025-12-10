@@ -823,6 +823,140 @@ h1, h2, h3, h4, h5, h6 {
   border-color: #8b92a3;
 }
 
+/* Report Styles */
+.report-header {
+  text-align: center;
+  padding: 2rem 0;
+  border-bottom: 2px solid rgba(0, 217, 255, 0.3);
+  margin-bottom: 2rem;
+}
+
+.report-main-title {
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #00d9ff 0%, #00ffcc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.report-section {
+  margin-bottom: 3rem;
+  padding: 2rem;
+  background: rgba(26, 31, 46, 0.4);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 217, 255, 0.2);
+}
+
+.report-section-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #00d9ff;
+  margin-bottom: 1.5rem;
+  font-family: 'Space Grotesk', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.report-highlight {
+  text-align: center;
+  padding: 2rem;
+  background: rgba(0, 217, 255, 0.1);
+  border-radius: 12px;
+  border: 2px solid rgba(0, 217, 255, 0.3);
+  margin-bottom: 2rem;
+}
+
+.report-highlight-number {
+  display: block;
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: #00d9ff;
+  font-family: 'Space Grotesk', sans-serif;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.report-highlight-label {
+  display: block;
+  font-size: 1.125rem;
+  color: #8b92a3;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid rgba(0, 217, 255, 0.2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.report-table thead {
+  background: rgba(0, 217, 255, 0.15);
+}
+
+.report-table th {
+  padding: 1rem;
+  text-align: left;
+  color: #00d9ff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid rgba(0, 217, 255, 0.3);
+}
+
+.report-table td {
+  padding: 1rem;
+  color: #e0e6ed;
+  border-bottom: 1px solid rgba(0, 217, 255, 0.1);
+}
+
+.report-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.report-table tbody tr:hover {
+  background: rgba(0, 217, 255, 0.05);
+}
+
+.polo-dates-container {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: rgba(15, 20, 25, 0.4);
+  border-radius: 8px;
+  border: 1px solid rgba(0, 217, 255, 0.15);
+}
+
+.polo-dates-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #00d9ff;
+  margin-bottom: 1rem;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.polo-dates-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.polo-date-badge {
+  padding: 0.5rem 1rem;
+  background: rgba(0, 217, 255, 0.1);
+  border: 1px solid rgba(0, 217, 255, 0.3);
+  border-radius: 6px;
+  color: #e0e6ed;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .dashboard-title {
