@@ -38,6 +38,7 @@ export default function Dashboard() {
   });
   const [loading, setLoading] = useState(true);
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [loginDestination, setLoginDestination] = useState('consultar'); // 'consultar' ou 'configuracoes'
   const [credentials, setCredentials] = useState({ login: '', senha: '' });
 
   useEffect(() => {
