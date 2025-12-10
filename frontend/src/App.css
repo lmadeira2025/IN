@@ -624,6 +624,205 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 6px 16px rgba(0, 217, 255, 0.5);
 }
 
+/* Settings Button */
+.settings-btn {
+  position: fixed;
+  bottom: 2rem;
+  left: 2rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(26, 31, 46, 0.8);
+  border: 2px solid rgba(0, 217, 255, 0.3);
+  color: #00d9ff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.settings-btn:hover {
+  background: rgba(0, 217, 255, 0.1);
+  border-color: #00d9ff;
+  transform: rotate(90deg) scale(1.1);
+  box-shadow: 0 6px 24px rgba(0, 217, 255, 0.4);
+}
+
+/* Config Cards */
+.config-card {
+  padding: 2.5rem;
+  background: rgba(26, 31, 46, 0.6);
+  border: 2px solid rgba(0, 217, 255, 0.2);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.config-card:hover {
+  border-color: #00d9ff;
+  background: rgba(0, 217, 255, 0.05);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0, 217, 255, 0.2);
+}
+
+.config-card-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(0, 217, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #00d9ff;
+  margin-bottom: 0.5rem;
+}
+
+.config-card-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #e0e6ed;
+  margin: 0;
+}
+
+.config-card-desc {
+  font-size: 0.95rem;
+  color: #8b92a3;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* List Management Styles */
+.list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 600px;
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgba(26, 31, 46, 0.6);
+  border: 1px solid rgba(0, 217, 255, 0.2);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.list-item:hover {
+  background: rgba(0, 217, 255, 0.05);
+  border-color: rgba(0, 217, 255, 0.4);
+}
+
+.list-item.dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+
+.list-item-drag {
+  cursor: grab;
+  display: flex;
+  align-items: center;
+}
+
+.list-item-number {
+  min-width: 40px;
+  text-align: center;
+  font-weight: 600;
+  color: #00d9ff;
+  font-size: 0.95rem;
+}
+
+.list-item-text {
+  flex: 1;
+  color: #e0e6ed;
+  font-size: 1rem;
+}
+
+.list-item-edit-input {
+  flex: 1;
+  padding: 0.5rem;
+  background: rgba(15, 20, 25, 0.6);
+  border: 1px solid #00d9ff;
+  border-radius: 6px;
+  color: #e0e6ed;
+  font-size: 1rem;
+}
+
+.list-item-edit-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.2);
+}
+
+.list-item-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.list-item-btn {
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  background: transparent;
+}
+
+.list-item-btn.edit {
+  border-color: rgba(0, 217, 255, 0.3);
+  color: #00d9ff;
+}
+
+.list-item-btn.edit:hover {
+  background: rgba(0, 217, 255, 0.1);
+  border-color: #00d9ff;
+}
+
+.list-item-btn.delete {
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+}
+
+.list-item-btn.delete:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
+}
+
+.list-item-btn.success {
+  border-color: rgba(34, 197, 94, 0.3);
+  color: #22c55e;
+}
+
+.list-item-btn.success:hover {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: #22c55e;
+}
+
+.list-item-btn.cancel {
+  border-color: rgba(139, 146, 163, 0.3);
+  color: #8b92a3;
+}
+
+.list-item-btn.cancel:hover {
+  background: rgba(139, 146, 163, 0.1);
+  border-color: #8b92a3;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .dashboard-title {
