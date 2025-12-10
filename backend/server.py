@@ -107,6 +107,14 @@ async def root():
 async def get_meios():
     return {"meios": MEIOS}
 
+@api_router.put("/meios")
+async def update_meios(data: dict):
+    global MEIOS
+    if 'items' in data and isinstance(data['items'], list):
+        MEIOS = data['items']
+        return {"message": "Lista de meios atualizada com sucesso", "meios": MEIOS}
+    raise HTTPException(status_code=400, detail="Formato inv\u00e1lido")
+
 @api_router.get("/militares")
 async def get_militares():
     return {"militares": MILITARES}
