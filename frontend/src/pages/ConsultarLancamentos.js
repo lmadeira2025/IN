@@ -219,7 +219,7 @@ export default function ConsultarLancamentos() {
                     <th>ANG</th>
                     <th>Militar</th>
                     <th>Total Abordagens</th>
-                    <th>Ação</th>
+                    <th>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -231,22 +231,51 @@ export default function ConsultarLancamentos() {
                       <td>{insp.militares.filter(m => m).slice(0, 2).join(', ')}{insp.militares.filter(m => m).length > 2 ? '...' : ''}</td>
                       <td style={{ fontWeight: 'bold', color: '#00d9ff' }}>{getTotalAbordagens(insp)}</td>
                       <td>
-                        <button
-                          onClick={() => navigate(`/detalhes/${insp.id}`)}
-                          style={{
-                            padding: '0.5rem 1rem',
-                            background: 'linear-gradient(135deg, #00d9ff 0%, #00ffcc 100%)',
-                            border: 'none',
-                            borderRadius: '6px',
-                            color: '#0f1419',
-                            fontWeight: '600',
-                            cursor: 'pointer',
-                            fontSize: '0.875rem'
-                          }}
-                          data-testid={`btn-abrir-${idx}`}
-                        >
-                          Abrir
-                        </button>
+                        <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', alignItems: 'center' }}>
+                          <button
+                            onClick={() => navigate(`/detalhes/${insp.id}`)}
+                            style={{
+                              padding: '0.5rem 1rem',
+                              background: 'linear-gradient(135deg, #00d9ff 0%, #00ffcc 100%)',
+                              border: 'none',
+                              borderRadius: '6px',
+                              color: '#0f1419',
+                              fontWeight: '600',
+                              cursor: 'pointer',
+                              fontSize: '0.875rem'
+                            }}
+                            data-testid={`btn-abrir-${idx}`}
+                          >
+                            Abrir
+                          </button>
+                          <button
+                            onClick={() => handleDelete(insp.id)}
+                            style={{
+                              padding: '0.5rem',
+                              background: 'rgba(239, 68, 68, 0.1)',
+                              border: '1px solid rgba(239, 68, 68, 0.3)',
+                              borderRadius: '6px',
+                              color: '#ef4444',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              transition: 'all 0.3s ease'
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.background = 'rgba(239, 68, 68, 0.2)';
+                              e.currentTarget.style.borderColor = '#ef4444';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)';
+                              e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+                            }}
+                            title="Excluir lançamento"
+                            data-testid={`btn-excluir-${idx}`}
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
